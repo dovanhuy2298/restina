@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test and build
         run: docker build --output=dist .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: restina
           path: dist/restina.exe
