@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches Cargo.toml
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - uses: actions/download-artifact@v4
+        with:
+          name: restina
+      - run: sha256sum restina.exe > restina.exe.sha256
+      - run: gh release create "$GITHUB_REF_NAME" restina.exe restina.exe.sha256 --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

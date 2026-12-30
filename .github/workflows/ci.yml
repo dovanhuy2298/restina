@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --target x86_64-pc-windows-gnu
+      - run: rustup default stable
+      # build.rs needs windres to embed the icon.
+      - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --target x86_64-pc-windows-gnu -- -D warnings
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and build
+        run: docker build --output=dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restina
+          path: dist/restina.exe
+          if-no-files-found: error
+
+  smoke-test:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: restina
+      - name: Starts, registers autostart, allows one instance
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path restina.exe).Path
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 3
+          if ($app.HasExited) { throw "exited early with code $($app.ExitCode)" }
+
+          $run = (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).Restina
+          if ($run -ne "`"$exe`"") { throw "unexpected Run entry: $run" }
+
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(5000)) { throw "second instance kept running" }
+
+          Stop-Process $app

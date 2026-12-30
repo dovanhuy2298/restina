@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Restina</title>
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3a7a"/>
+      <stop offset="1" stop-color="#6a5acd"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#dusk)"/>
+  <g fill="none" stroke="#ffe3b0" stroke-width="17" stroke-linecap="round">
+    <path d="M52 108 Q128 190 204 108"/>
+    <path d="M128 149 V188"/>
+    <path d="M88 138 L70 171"/>
+    <path d="M168 138 L186 171"/>
+  </g>
+</svg>
