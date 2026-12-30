@@ -37,7 +37,7 @@ jobs:
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: restina
       - name: Starts, registers autostart, allows one instance

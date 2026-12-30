@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check that the tag matches Cargo.toml
         run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: restina
       - run: sha256sum restina.exe > restina.exe.sha256
